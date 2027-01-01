@@ -8,14 +8,14 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - shell: cmd
         run: Make-PortableRelease.cmd
       - shell: powershell
         run: ./Tests/Exif.ps1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Lumen-v1.0.5-preview.1-win-portable
           path: dist/Lumen-v1.0.5-preview.1-win-portable/

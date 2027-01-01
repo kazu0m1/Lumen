@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture
 Add-Type -AssemblyName PresentationCore,System.Drawing
 $assembly = [Reflection.Assembly]::LoadFile((Resolve-Path Portable/Lumen.exe).Path)
-$read = $assembly.GetType('LumenApp.Imaging').GetMethod('ReadExif')
+$imaging = $assembly.GetType('LumenApp.Imaging')
 $path = Join-Path $env:TEMP 'Lumen-test.jpg'
 $bitmap = New-Object Drawing.Bitmap 32,32
 $stream = New-Object IO.MemoryStream
@@ -14,7 +14,7 @@ function Check-Exif($data, $expected) {
     $app = [Convert]::FromBase64String($data)
     [IO.File]::WriteAllBytes($path, [byte[]]($jpeg[0..1] + $app + $jpeg[2..($jpeg.Length-1)]))
     $fields = @{}
-    foreach ($item in $read.Invoke($null, @($path))) {
+    foreach ($item in $imaging::ReadExif($path)) {
         $fields[$item.Key] = $item.Value
         Write-Host $item.Key $item.Value
     }
