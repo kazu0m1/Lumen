@@ -1,4 +1,4 @@
-# Lumen v1.0.4
+# Lumen v1.0.5
 
 > 日本語: [README.ja.md](README.ja.md)
 
@@ -8,7 +8,7 @@ Lumen is an independent original implementation. It is not a Gwenview fork and i
 
 ## Download / start
 
-For normal use, download `Lumen-v1.0.4-win-portable.zip` from the GitHub Releases page, extract it, and run `Lumen.exe`. The release ZIP is built and verified on Windows by GitHub Actions.
+For normal use, download `Lumen-v1.0.5-win-portable.zip` from the GitHub Releases page, extract it, and run `Lumen.exe`. The release ZIP is built and verified on Windows by GitHub Actions.
 
 For source-tree use, `Portable\Run-Lumen.cmd` builds `Portable\Lumen.exe` on first launch using the .NET Framework compiler already present on Windows. No NuGet package or internet connection is required. You can also run `Build-Lumen.cmd` manually.
 
@@ -35,11 +35,12 @@ For source-tree use, `Portable\Run-Lumen.cmd` builds `Portable\Lumen.exe` on fir
 | `Ctrl+E` | Export current selection/current photo |
 | `[` / `]` | Exposure -0.1 / +0.1 EV in View |
 | `Ctrl+mouse wheel` | Zoom in/out in View |
+| Left-drag the image | Pan when the image exceeds the viewport |
 | `F11` | Full screen |
 
 ## EXIF pane
 
-Use **Choose EXIF fields...** in the left pane to select which metadata Lumen displays. v1.0.4 includes:
+Use **Choose EXIF fields...** in the left pane to select which metadata Lumen displays. v1.0.5 includes:
 
 - Camera
 - Lens
@@ -53,6 +54,7 @@ Use **Choose EXIF fields...** in the left pane to select which metadata Lumen di
 - White balance
 - Saturation
 - Dynamic range
+- Highlight and Shadow tones (Fujifilm, including half steps)
 - Quality
 - Sharpness
 - Film mode / film simulation
@@ -61,7 +63,7 @@ Use **Choose EXIF fields...** in the left pane to select which metadata Lumen di
 
 **Dimensions** are shown in the Information section independently of the EXIF-field checkboxes. They are loaded for the selected image in Browse mode as well as View mode.
 
-For standard metadata, Lumen uses WPF metadata first and a GDI+ EXIF fallback for camera JPEG compatibility. Fujifilm-specific rendering settings such as Quality, Sharpness, detailed White Balance, Saturation, Dynamic Range, and Film Mode are decoded directly from a `FUJIFILM` MakerNote when present. No external ExifTool installation is required. Missing or unsupported vendor fields are simply omitted.
+For standard metadata, Lumen uses WPF metadata first and a GDI+ EXIF fallback for camera JPEG compatibility. Fujifilm-specific rendering settings such as Quality, Sharpness, detailed White Balance, Saturation, Dynamic Range, Highlight, Shadow, and Film Mode are decoded directly from a `FUJIFILM` MakerNote when present. No external ExifTool installation is required. Missing or unsupported vendor fields are simply omitted.
 
 The selection is saved in `Portable\Data\LumenSettings.ini`.
 
@@ -93,7 +95,7 @@ See:
 
 - `Lumen_SPEC_v1.0.md`
 - `CHANGELOG.md`
-- `RELEASE_NOTES_v1.0.4.md`
+- `RELEASE_NOTES_v1.0.5.md`
 - `Docs\TEST_CHECKLIST_v1.0.md`
 - `Docs\RELEASE_NOTES_v1.0.md` (pre-publication development history)
 - `Source\`

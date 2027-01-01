@@ -2,6 +2,17 @@
 
 All notable public changes to Lumen are recorded here.
 
+## [1.0.5] - 2027-01-01
+
+### Added
+
+- Drag with the left mouse button to pan a zoomed photo in View.
+- Show Fujifilm Highlight and Shadow settings in the EXIF pane, including half steps. Use **Choose EXIF fields...** to hide either setting.
+
+### Fixed
+
+- Corrected inverted EXIF fractions for aperture, shutter speed, focal length and exposure compensation. For example, an aperture of f/2.8 could appear as f/0.36.
+
 ## [1.0.4] - 2026-09-27
 
 Initial public release.
