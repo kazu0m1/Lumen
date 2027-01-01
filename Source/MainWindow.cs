@@ -290,6 +290,12 @@ namespace LumenApp
             _viewerImage.HorizontalAlignment = HorizontalAlignment.Center;
             _viewerImage.VerticalAlignment = VerticalAlignment.Center;
             imageHost.Children.Add(_viewerImage);
+            _viewerImage.MouseLeftButtonDown += StartPan;
+            _viewerImage.MouseMove += MovePan;
+            _viewerImage.MouseLeftButtonUp += delegate { EndPan(); };
+            _viewerImage.LostMouseCapture += delegate { UpdatePanCursor(); };
+            _viewerScroll.ScrollChanged += delegate { UpdatePanCursor(); };
+            Deactivated += delegate { EndPan(); };
 
             _filmstripBorder = new Border();
             _filmstripBorder.Background = new SolidColorBrush(Color.FromRgb(42, 42, 42));
@@ -1070,6 +1076,47 @@ namespace LumenApp
             }
         }
 
+        private Point _panStart;
+        private double _panLeft, _panTop;
+
+        private bool CanPan()
+        {
+            return !_fitMode && _viewerImage.Source != null &&
+                (_viewerScroll.ScrollableWidth > 0 || _viewerScroll.ScrollableHeight > 0);
+        }
+
+        private void UpdatePanCursor()
+        {
+            _viewerImage.Cursor = _viewerImage.IsMouseCaptured ? Cursors.SizeAll :
+                (CanPan() ? Cursors.Hand : null);
+        }
+
+        private void StartPan(object sender, MouseButtonEventArgs e)
+        {
+            if (!CanPan() || !_viewerImage.CaptureMouse()) return;
+            _panStart = e.GetPosition(_viewerScroll);
+            _panLeft = _viewerScroll.HorizontalOffset;
+            _panTop = _viewerScroll.VerticalOffset;
+            UpdatePanCursor();
+            e.Handled = true;
+        }
+
+        private void MovePan(object sender, MouseEventArgs e)
+        {
+            if (!_viewerImage.IsMouseCaptured) return;
+            if (e.LeftButton != MouseButtonState.Pressed || !CanPan()) { EndPan(); return; }
+            Vector delta = e.GetPosition(_viewerScroll) - _panStart;
+            _viewerScroll.ScrollToHorizontalOffset(_panLeft - delta.X);
+            _viewerScroll.ScrollToVerticalOffset(_panTop - delta.Y);
+            e.Handled = true;
+        }
+
+        private void EndPan()
+        {
+            if (_viewerImage.IsMouseCaptured) _viewerImage.ReleaseMouseCapture();
+            UpdatePanCursor();
+        }
+
         private void OnViewerMouseWheel(object sender, MouseWheelEventArgs e)
         {
             if ((Keyboard.Modifiers & ModifierKeys.Control) != ModifierKeys.Control) return;
@@ -1082,6 +1129,7 @@ namespace LumenApp
 
         private void ApplyViewerSizing()
         {
+            EndPan();
             BitmapSource bitmap = _viewerImage.Source as BitmapSource;
             if (bitmap == null) return;
             if (_fitMode)
@@ -1327,6 +1375,8 @@ namespace LumenApp
             result.Add(new ExifFieldDefinition("WhiteBalance", "White balance"));
             result.Add(new ExifFieldDefinition("Saturation", "Saturation"));
             result.Add(new ExifFieldDefinition("DynamicRange", "Dynamic range"));
+            result.Add(new ExifFieldDefinition("HighlightTone", "Highlight"));
+            result.Add(new ExifFieldDefinition("ShadowTone", "Shadow"));
             result.Add(new ExifFieldDefinition("Quality", "Quality"));
             result.Add(new ExifFieldDefinition("Sharpness", "Sharpness"));
             result.Add(new ExifFieldDefinition("FilmMode", "Film mode"));

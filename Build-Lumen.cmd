@@ -2,7 +2,7 @@
 setlocal EnableExtensions EnableDelayedExpansion
 pushd "%~dp0"
 
-rem Lumen v1.0.4 portable first-run builder.
+rem Lumen v1.0.5-preview.1 portable first-run builder.
 rem Prefer the .NET Framework compiler already present on Windows.
 
 set "FRAME="
@@ -87,7 +87,7 @@ if not exist "%SX%" goto :missingwpf
 if not exist "Portable" mkdir "Portable"
 if not exist "Portable\Data" mkdir "Portable\Data"
 
-echo Building Lumen v1.0.4...
+echo Building Lumen v1.0.5-preview.1...
 echo   Compiler: %CSC%
 echo   PresentationCore: %PC%
 echo   PresentationFramework: %PF%
@@ -95,7 +95,7 @@ echo   WindowsBase: %WB%
 echo   System.Xaml: %SX%
 echo.
 
-"%CSC%" /nologo /target:winexe /platform:x64 /optimize+ /debug:pdbonly ^
+"%CSC%" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /debug:pdbonly ^
  /out:"Portable\Lumen.exe" ^
  /win32icon:"Assets\Lumen.ico" ^
  /win32manifest:"Assets\Lumen.exe.manifest" ^
@@ -135,7 +135,7 @@ if defined PF (echo   PresentationFramework: %PF%) else (echo   PresentationFram
 if defined WB (echo   WindowsBase: %WB%) else (echo   WindowsBase: NOT FOUND)
 if defined SX (echo   System.Xaml: %SX%) else (echo   System.Xaml: NOT FOUND)
 echo.
-echo Lumen v1.0.4 searches the .NET Framework reference assemblies,
+echo Lumen v1.0.5-preview.1 searches the .NET Framework reference assemblies,
 echo Framework WPF folders, the GAC, and finally the Microsoft.NET tree.
 echo If a component is still shown as NOT FOUND, capture this window and send it back for diagnosis.
 if not defined CI pause

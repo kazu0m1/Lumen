@@ -22,7 +22,7 @@ namespace LumenApp
             WindowLeft = double.NaN;
             WindowTop = double.NaN;
             WindowMaximized = false;
-            VisibleExifKeys = "Camera,Lens,DateTaken,ExposureTime,FNumber,ISO,FocalLength,ExposureBias,ColorSpace,WhiteBalance,Saturation,DynamicRange,Quality,Sharpness,FilmMode";
+            VisibleExifKeys = "Camera,Lens,DateTaken,ExposureTime,FNumber,ISO,FocalLength,ExposureBias,ColorSpace,WhiteBalance,Saturation,DynamicRange,HighlightTone,ShadowTone,Quality,Sharpness,FilmMode";
             LastFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
             JpegQuality = 100;
             ExportLongEdge = 3840;
@@ -67,6 +67,7 @@ namespace LumenApp
                 Append(sb, "WindowLeft", double.IsNaN(WindowLeft) ? "NaN" : WindowLeft.ToString(CultureInfo.InvariantCulture));
                 Append(sb, "WindowTop", double.IsNaN(WindowTop) ? "NaN" : WindowTop.ToString(CultureInfo.InvariantCulture));
                 Append(sb, "WindowMaximized", WindowMaximized ? "true" : "false");
+                Append(sb, "ExifFieldVersion", "2");
                 Append(sb, "VisibleExifKeys", VisibleExifKeys ?? string.Empty);
                 Append(sb, "LastFolder", Encode(LastFolder ?? string.Empty));
                 Append(sb, "JpegQuality", JpegQuality.ToString(CultureInfo.InvariantCulture));
@@ -102,6 +103,7 @@ namespace LumenApp
                 if (!File.Exists(_path))
                     return;
                 string[] lines = File.ReadAllLines(_path, Encoding.UTF8);
+                bool hasToneSettings = false;
                 int i;
                 for (i = 0; i < lines.Length; i++)
                 {
@@ -111,7 +113,14 @@ namespace LumenApp
                         continue;
                     string key = line.Substring(0, p).Trim();
                     string value = line.Substring(p + 1);
+                    if (key == "ExifFieldVersion") hasToneSettings = true;
                     Apply(key, value);
+                }
+                if (!hasToneSettings && !string.IsNullOrEmpty(VisibleExifKeys))
+                {
+                    HashSet<string> visible = GetVisibleExifSet();
+                    if (!visible.Contains("HighlightTone")) VisibleExifKeys += ",HighlightTone";
+                    if (!visible.Contains("ShadowTone")) VisibleExifKeys += ",ShadowTone";
                 }
             }
             catch

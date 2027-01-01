@@ -133,7 +133,7 @@ namespace LumenApp
 
                         object fnumber = Query(md, new string[] { "/app1/ifd/exif/{ushort=33437}" });
                         double? f = AsRational(fnumber);
-                        if (f.HasValue) Add(values, "FNumber", "Aperture", "f/" + f.Value.ToString("0.0#"));
+                        if (f > 0) Add(values, "FNumber", "Aperture", "f/" + f.Value.ToString("0.0#"));
 
                         object iso = Query(md, new string[] { "/app1/ifd/exif/{ushort=34855}" });
                         if (iso != null) Add(values, "ISO", "ISO", Convert.ToString(iso, System.Globalization.CultureInfo.InvariantCulture));
@@ -143,7 +143,7 @@ namespace LumenApp
                         if (fl.HasValue) Add(values, "FocalLength", "Focal length", fl.Value.ToString("0.#") + " mm");
 
                         object bias = Query(md, new string[] { "/app1/ifd/exif/{ushort=37380}" });
-                        double? bv = AsSignedRational(bias);
+                        double? bv = AsRational(bias, true);
                         if (bv.HasValue) Add(values, "ExposureBias", "Exposure bias", bv.Value.ToString("+0.0;-0.0;0.0") + " EV");
 
                         object flash = Query(md, new string[] { "/app1/ifd/exif/{ushort=37385}" });
@@ -185,12 +185,12 @@ namespace LumenApp
                     AddExposure(values, ReadUnsignedRationalProperty(image, 0x829A));
 
                     double? f = ReadUnsignedRationalProperty(image, 0x829D);
-                    if (!f.HasValue)
+                    if (!f.HasValue || f <= 0)
                     {
                         double? apertureValue = ReadUnsignedRationalProperty(image, 0x9202);
-                        if (apertureValue.HasValue) f = Math.Pow(2.0, apertureValue.Value / 2.0);
+                        if (apertureValue.HasValue && apertureValue.Value < 32) f = Math.Round(Math.Pow(2.0, apertureValue.Value / 2.0), 1);
                     }
-                    if (f.HasValue) Add(values, "FNumber", "Aperture", "f/" + f.Value.ToString("0.0#"));
+                    if (f > 0) Add(values, "FNumber", "Aperture", "f/" + f.Value.ToString("0.0#"));
 
                     ushort? iso = ReadUShortProperty(image, 0x8827);
                     if (iso.HasValue) Add(values, "ISO", "ISO", iso.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -229,6 +229,8 @@ namespace LumenApp
                         Set(values, "WhiteBalance", "White balance", DecodeFujiWhiteBalance(fuji.GetUShort(0x1002)));
                         Set(values, "Saturation", "Saturation", DecodeFujiSaturation(fuji.GetUShort(0x1003)));
                         Add(values, "DynamicRange", "Dynamic range", DecodeFujiDynamicRange(fuji));
+                        Add(values, "HighlightTone", "Highlight", fuji.GetTone(0x1041));
+                        Add(values, "ShadowTone", "Shadow", fuji.GetTone(0x1040));
                         Add(values, "FilmMode", "Film mode", DecodeFujiFilmMode(fuji));
                     }
                 }
@@ -830,6 +832,17 @@ namespace LumenApp
                 if (!_values.ContainsKey(tag)) _values[tag] = new FujiTagValue(type, count, data);
             }
 
+            public string GetTone(ushort tag)
+            {
+                FujiTagValue value;
+                if (!_values.TryGetValue(tag, out value) || value.Type != 9 || value.Count != 1 ||
+                    value.Data == null || value.Data.Length != 4) return null;
+                int raw = unchecked((int)ReadUInt32Little(value.Data, 0));
+                // Fujifilm SLONG stores -16 per step, including half steps.
+                if (raw < -64 || raw > 32 || raw % 8 != 0) return null;
+                return (raw / -16.0).ToString("+0.#;-0.#;±0", System.Globalization.CultureInfo.InvariantCulture);
+            }
+
             public ushort? GetUShort(ushort tag)
             {
                 FujiTagValue value;
@@ -898,48 +911,20 @@ namespace LumenApp
             values.Add(new ExifValue(key, label, value));
         }
 
-        private static double? AsRational(object value)
+        // WIC packs the numerator into the low DWORD and denominator into the high DWORD.
+        private static double? AsRational(object value, bool signed = false)
         {
             if (value == null) return null;
             try
             {
-                if (value is ulong)
+                if (value is ulong || value is long)
                 {
-                    ulong u = (ulong)value;
-                    uint n = (uint)(u >> 32);
-                    uint d = (uint)(u & 0xffffffff);
-                    return d == 0 ? (double?)null : (double)n / (double)d;
-                }
-                if (value is long)
-                {
-                    ulong u = unchecked((ulong)(long)value);
-                    uint n = (uint)(u >> 32);
-                    uint d = (uint)(u & 0xffffffff);
-                    return d == 0 ? (double?)null : (double)n / (double)d;
-                }
-                return Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture);
-            }
-            catch { return null; }
-        }
-
-        private static double? AsSignedRational(object value)
-        {
-            if (value == null) return null;
-            try
-            {
-                if (value is long)
-                {
-                    long l = (long)value;
-                    int n = (int)(l >> 32);
-                    uint d = (uint)(l & 0xffffffff);
-                    return d == 0 ? (double?)null : (double)n / (double)d;
-                }
-                if (value is ulong)
-                {
-                    ulong u = (ulong)value;
-                    int n = unchecked((int)(u >> 32));
-                    uint d = (uint)(u & 0xffffffff);
-                    return d == 0 ? (double?)null : (double)n / (double)d;
+                    ulong bits = value is ulong ? (ulong)value : unchecked((ulong)(long)value);
+                    uint low = (uint)(bits & 0xffffffff);
+                    uint high = (uint)(bits >> 32);
+                    double n = signed ? (double)unchecked((int)low) : low;
+                    double d = signed ? (double)unchecked((int)high) : high;
+                    return d == 0 ? (double?)null : n / d;
                 }
                 return Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture);
             }

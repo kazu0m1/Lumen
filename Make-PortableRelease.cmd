@@ -6,7 +6,7 @@ set "CI=1"
 call Build-Lumen.cmd
 if errorlevel 1 exit /b 1
 
-set "VERSION=1.0.4"
+set "VERSION=1.0.5-preview.1"
 set "DIST=%~dp0dist"
 set "STAGE=%DIST%\Lumen-v%VERSION%-win-portable"
 set "ZIP=%DIST%\Lumen-v%VERSION%-win-portable.zip"

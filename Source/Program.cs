@@ -8,8 +8,8 @@ using System.Windows;
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("Lumen")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 kazu0m1")]
-[assembly: AssemblyVersion("1.0.4.0")]
-[assembly: AssemblyFileVersion("1.0.4.0")]
+[assembly: AssemblyVersion("1.0.5.0")]
+[assembly: AssemblyFileVersion("1.0.5.0")]
 [assembly: ComVisible(false)]
 
 namespace LumenApp
